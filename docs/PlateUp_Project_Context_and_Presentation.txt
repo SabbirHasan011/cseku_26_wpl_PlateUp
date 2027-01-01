@@ -1,0 +1,535 @@
+PLATEUP: PROJECT CONTEXT AND INTEGRATED PRESENTATION
+Prepared: 18 October 2026
+Language: English
+Currency: Bangladeshi taka (BDT)
+Application timezone: Asia/Dhaka
+
+======================================================================
+PART A. HOW TO USE THIS FILE
+======================================================================
+
+This is a self-contained briefing for an AI assistant helping prepare a Canva
+presentation, speaker script, diagrams, or answers to presentation questions.
+The reader does not need access to the original chat to understand this file.
+
+Presentation setting:
+- PlateUp is a university project for the Web Programming Language and Mobile
+  App Development sessional course.
+- The teachers of that course and Business Entrepreneurship are collaborating.
+- Both technical implementation and the Business Model Canvas must be covered
+  in one integrated presentation for both teachers.
+- Audience: teachers with technical and entrepreneurship interests.
+- Use plain, professional English suitable for a student presentation.
+- Student names, IDs, department, university, and presentation date are not
+  supplied. Keep placeholders rather than inventing those details.
+
+Latest presentation decision:
+- The previous plan had 20 slides.
+- The user explicitly removed its Slide 10, "Mobile Prototype and Verification".
+- The revised presentation has EXACTLY 19 main slides, numbered 1 through 19.
+- Former Slides 11 through 20 become Slides 10 through 19.
+- Do not restore the removed slide or add a dedicated mobile/testing slide.
+- A future-development mention of live mobile integration is still allowed.
+- Do not add an abstract, agenda, or extra cover as an additional slide unless
+  the user later requests it.
+- The detailed context below is reference material, not extra slide content.
+
+All nine required Business Model Canvas pillars must remain explicit:
+1. Customer Segments
+2. Value Propositions
+3. Channels
+4. Customer Relationships
+5. Revenue Streams
+6. Key Resources
+7. Key Activities
+8. Key Partnerships
+9. Cost Structure
+
+Writing and accuracy rules:
+- Distinguish implemented functions from proposed business plans.
+- Describe food-waste reduction and commercial success as goals pending a
+  real-world pilot, rather than proven impact.
+- Do not invent users, restaurant partnerships, survey results, market size,
+  revenue collected, performance metrics, or model accuracy.
+- Explicitly label synthetic data and illustrative financial scenarios.
+- The frontend is Vanilla JavaScript. Do not describe it as React.
+- Recommendations are rule-based. Do not call them an ML recommender.
+- ML provides limited assistance to a defined pricing policy. It does not set
+  arbitrary prices, replace actual stock entry, or guarantee higher revenue.
+- Commission accrued, commission collected, food sales, and profit are different.
+- Keep slide bullets short. Put technical detail and caveats in speaker notes.
+- The user may revise this brief later; follow their latest instructions.
+
+Evidence scope:
+This brief combines the established project context with inspection of current
+source files and documentation on the preparation date. It is not a fresh
+end-to-end runtime certification. No tests or live database checks were run for
+this documentation-only task. Do not infer current test counts or deployment
+status from earlier chat claims.
+
+======================================================================
+PART B. COMPLETE PROJECT CONTEXT
+======================================================================
+
+B1. PROJECT PURPOSE
+
+PlateUp is a pickup-based surplus-food marketplace. Restaurants, cafes, bakeries,
+and similar food businesses can offer usable surplus food at discounted rescue
+prices. Customers discover available meals, reserve portions, and collect them
+within an offer window.
+
+The intended benefits are reduced avoidable food waste, more affordable meals,
+and recovery of some value from food that could otherwise remain unsold.
+
+Typical transaction:
+1. A business creates a reusable food item and its daily offer window.
+2. The business enters actual available portions for an offer date.
+3. The marketplace exposes valid inventory during the active window.
+4. A customer in the same city selects portions and confirms through the cart.
+5. Backend validation protects availability and the reservation price.
+6. The business manages the order and verifies the customer's pickup code.
+7. Completed pickup records sales and the platform's commission.
+
+There is no delivery fleet or driver-tracking system in the core product.
+
+B2. TECHNOLOGY AND ARCHITECTURE
+
+Frontend:
+- HTML5, CSS3, and Vanilla JavaScript using native ES modules.
+- frontend/index.html is the application shell, served at the website root.
+- HTML views and shared components are loaded from controlled frontend paths.
+- Feature modules handle listings, cart, orders, profiles, recommendations,
+  training data, billing, and other screens.
+- Navigation updates page URLs and supports browser Back/Forward behavior.
+- There is no React frontend and no Vite or other frontend compilation step.
+
+Backend:
+- Node.js and Express expose REST-style JSON APIs.
+- Express serves the frontend shell and static resources.
+- PostgreSQL access goes through the backend using the pg library.
+- bcrypt hashes passwords; jsonwebtoken implements JWT authentication.
+- Other dependencies support image uploads, environment configuration, email,
+  and cross-origin request handling.
+
+ML:
+- Python, NumPy, and scikit-learn are used for training.
+- The declared scikit-learn dependency is version 1.8.0.
+- Training runs separately from normal Node request handling and exports JSON
+  coefficients and metadata.
+- Node.js applies the exported feature transformation and coefficients for
+  inference. A separate continuously running Python web service is unnecessary.
+
+Architecture connections:
+- Users interact with the web interface.
+- The interface sends HTTP requests to the Express backend.
+- Express reads and writes PostgreSQL.
+- Backend-triggered Python training produces model parameters for Node inference.
+- The frontend never connects directly to PostgreSQL.
+
+Diagram guidance:
+Draw frontend, backend, and database horizontally. Connect the ML component to
+the backend with a separate branch. A database-to-ML-only chain would misrepresent
+how requests and training are coordinated.
+
+B3. USER ROLES AND FUNCTIONALITY
+
+Customer:
+- Register, sign in/out, maintain profile and city, and recover/change password.
+- Browse active food listings, search/filter meals, and view restaurant menus.
+- View meal images, prices, discounts, ratings, portions, and pickup information.
+- Save meals/restaurants and receive rule-based personalized suggestions.
+- Add portions to a cart, review current prices, and place reservations.
+- View orders, supported cancellation options, notifications, and pickup codes.
+- Submit eligible order-related reviews.
+
+Business:
+- Register, sign in, and maintain a restaurant profile and city.
+- Create, edit, and deactivate reusable food items with images and categories.
+- Set original/minimum prices and recurring offer start/end times.
+- Enter or update actual daily quantities without recreating items.
+- View stock, status, pricing reasons, and incoming orders.
+- Manage supported order transitions and verify pickup codes.
+- View analytics, reviews, historical data, and billing statements.
+- Upload item-linked sales history and explicitly train/retrain pricing models.
+
+Administrator/platform owner:
+- Use separate admin sign-in.
+- View platform-wide completed sales, commissions, statements, and balances.
+- Record verified offline receipts or clearly labelled demo receipts.
+- Void erroneous receipt records with an audit reason.
+- Admin accounts are created using a private local CLI, not public registration.
+
+Do not expand the admin description into full user moderation or unrestricted
+administration features merely because those exist in the original project vision.
+
+B4. PERMANENT FOOD ITEMS AND DAILY INVENTORY
+
+The existing listings table represents reusable food-item information, including
+business ownership, title, description, category, image, price settings, daily
+offer times, and an active/deactivated flag.
+
+daily_availability represents inventory for one item and one offer date:
+- A foreign key links the record to its permanent listing.
+- A unique listing/date constraint prevents duplicate daily records.
+- Initial quantity and remaining quantity are separate values.
+- New dates create new records instead of overwriting yesterday's inventory.
+- Orders reference the relevant daily inventory record.
+
+Businesses update actual stock manually. Predictions do not replace that step.
+Quantity changes must preserve portions already committed to orders.
+Deactivation preserves useful historical relationships.
+
+User-facing statuses:
+- Not Available Today: no applicable daily record.
+- Scheduled for Today: inventory exists but its offer has not started.
+- Active: the offer window is open and stock remains.
+- Sold Out: remaining quantity is zero while the offer is otherwise relevant.
+- Closed for Today: the offer window has ended.
+
+Availability is enforced by the backend/database, not just hidden in the UI.
+Expired, scheduled, inactive, and sold-out items are not purchasable marketplace
+inventory. City matching applies to authenticated customer discovery. The
+application uses Asia/Dhaka and handles offers continuing after midnight by
+associating them with their starting offer date.
+
+B5. RESERVATIONS, REVIEWS, AND DATA INTEGRITY
+
+- Customer-selected quantities must be positive whole portions.
+- Checkout validates the listing, current price, offer window, city, and stock.
+- Transactions, row locking, and conditional inventory updates protect stock.
+- A stale quoted price can require refreshing the cart before confirmation.
+- Confirmed order totals do not change with subsequent listing price reductions.
+- Supported order states include pending, confirmed, ready, completed, cancelled,
+  rejected, and expired, with validation of allowed transitions.
+- Pickup verification supports completion; cancellation/rejection and expiry
+  release inventory according to the existing lifecycle rules.
+- Reviews are connected to customers, businesses, listings, and eligible orders.
+- Businesses can reply to reviews without replacing customer review content.
+
+B6. DATABASE OVERVIEW
+
+Important related tables include:
+- users: common identity, password hash, role, and account information.
+- customers and businesses: role-specific profile and location information.
+- listings: reusable food items owned by businesses.
+- daily_availability: dated stock, plus daily pricing state.
+- orders: customer reservations, inventory references, agreed totals, and status.
+- reviews: ratings, comments, relationships, and business replies.
+- sales_data: completed sales linked to real platform entities.
+- ml_predictions: records of actual model-assisted results where applicable.
+- cities and food_categories: controlled catalog values.
+- notifications, favorites, and password_resets: supporting user workflows.
+- offer_snapshots and offer_events: historical offer settings and event records.
+- training_records: validated, source-labelled historical training observations.
+- pricing_models: per-item model parameters and evaluation metadata.
+- billing_invoices, platform_commissions, and billing_payments: platform billing.
+- schema_migrations: migration application tracking.
+
+Key relationships:
+- A user can have a customer or business profile.
+- A business owns many reusable listings.
+- A listing has many daily availability records across dates.
+- Customers place orders against listings and daily inventory.
+- Reviews, sales, training data, and pricing models reference their real entities.
+- Completed orders can produce commission entries grouped into monthly statements.
+
+The database evolved incrementally from a simpler schema. Legacy display-name
+fields may remain for compatibility, so do not claim every legacy column was
+deleted. Use foreign-key relationships as the main architectural explanation.
+
+B7. DYNAMIC PRICING POLICY
+
+Restaurant inputs:
+- Original price: normal food price.
+- Minimum price: lowest permitted customer-facing food price.
+- Daily actual available quantity and offer window.
+
+Current policy:
+1. New original and minimum prices are whole taka. The minimum must fit within
+   the required discount boundary, no greater than 80% of original.
+2. A new daily offer opens at floor(original price * 0.80).
+3. A time schedule progresses toward the minimum over the offer window.
+4. Reservation pace and remaining stock can hold or accelerate reductions.
+5. A usable model can make a bounded adjustment to the policy.
+6. Relevant API requests review eligible prices at most once every three minutes.
+7. Prices never rise automatically within a daily offer and never fall below
+   the permitted minimum. Explicit price-setting edits can require clamping.
+8. Effective food prices are whole taka. Identical consecutive prices are valid.
+9. Each offer date keeps its own last price and review timestamp.
+10. Confirmed reservation prices remain unchanged.
+
+Important timing distinction:
+The three-minute interval is a request-driven review limit, not a guarantee that
+an independent background worker changes every price exactly every three minutes.
+Frontend polling discovers updated prices. An inactive site need not generate
+price changes in the absence of relevant requests.
+
+Policy details for questions:
+- After the early part of the window, strong reservation pace can hold price.
+- Once reservations exist, very low remaining stock can also hold price.
+- Slow reservations with substantial inventory encourage lower prices.
+- A review's reduction is capped at approximately 5% of original price, rounded
+  to whole taka with a one-taka minimum step for inexpensive items.
+- Model assistance is bounded by at most 10% of the opening-to-minimum spread,
+  scaled by elapsed time and restricted to appropriate model support.
+- Strong sales can keep a price above the minimum at closing.
+- No usable model means time-based pricing, not automatically the minimum price.
+- A calculated review does not have to change the effective price.
+
+Illustrative bounds example:
+Original price = BDT 300; minimum price = BDT 170.
+Opening price = BDT 240; opening-to-minimum spread = BDT 70.
+The model adjustment bound is at most BDT 7 before elapsed-time scaling.
+Do not present an invented price timeline as measured actual output.
+
+B8. HISTORICAL SALES DATA AND ACTUAL ML MODEL
+
+Training is per food item and explicitly requested by the business after import
+or selection of eligible recorded history. It is not automatic online learning.
+
+Available sources are imported restaurant history, eligible completed platform
+offers, and clearly labelled synthetic demo history. Synthetic data is isolated
+from real sales and is not counted as orders, restaurant income, or commissions.
+Training sources are selected explicitly and not silently mixed.
+
+Model pipeline: StandardScaler + Ridge regression, alpha = 10.
+Target: collected_quantity / initial_quantity for the whole offer.
+
+Features available before the outcome:
+- Effective price divided by original price.
+- Logarithm of offered quantity.
+- Offer duration in hours.
+- Day of week encoded with sine and cosine.
+
+Readiness requires at least 30 eligible distinct offer dates and three distinct
+price ratios. The earliest 80% of observations train an evaluation model; the
+latest 20% test it. Mean Absolute Error is expressed in portions and compared
+with a baseline based on the training period's mean collected fraction.
+If the model does not match or beat that baseline, time-based pricing remains
+active. The final model is refitted on all eligible rows and exported as JSON.
+
+Limitations:
+- Collected portions are constrained by stock and pickup behavior. They are not
+  a direct measurement of uncensored market demand.
+- The model estimates full-offer collection fraction, not three-minute demand.
+- Dynamic offers with changing prices/quantities/settings are excluded from the
+  current constant-price training set when they cannot be interpreted reliably.
+- Synthetic results demonstrate pipeline behavior, not real business impact.
+- Real data and controlled evaluation are needed to establish pricing usefulness.
+- No model replaces manual actual stock entry or guarantees all food sells.
+- This is not a separate implemented surplus-prediction system.
+
+B9. PERSONALIZED RECOMMENDATIONS
+
+Recommendations use deterministic rules, not an ML model.
+Signals include saved meals/restaurants, completed orders, food categories,
+recent personal reviews, public popularity, and public ratings.
+Recent activity receives more weight, repeated signals are capped, poor reviews
+can reduce preference, and restaurant limits encourage variety.
+
+Before ranking, the backend enforces the customer's saved city, active business
+and item status, a valid current offer, and remaining inventory. New customers
+receive local suggestions using available public signals.
+Recommendations do not reserve stock or modify the pricing algorithm.
+The interface can show a short reason for each suggestion.
+
+B10. PLATFORM INCOME AND BILLING
+
+Current monetization: restaurants owe PlateUp 10% of the final discounted order
+total when pickup completes. Cancelled, rejected, pending, and expired orders do
+not earn that commission. A unique order reference prevents duplicate charges.
+The requested 10% policy also applies to previous completed platform orders.
+
+Example:
+- Customer pays restaurant BDT 200 for a completed order.
+- PlateUp commission obligation is BDT 20.
+- Restaurant proceeds after commission are BDT 180, before other expenses.
+
+Current collection workflow:
+- The customer pays the restaurant; there is no integrated payment gateway.
+- Business accounts view their own monthly statements and outstanding fees.
+- Admin views platform-wide sales, commission obligations, and receipts.
+- Admin may record a verified actual offline receipt with a reference.
+- Demo receipts are separately labelled and do not settle actual balances.
+- Receipt corrections retain an audit history.
+- Imported sales used for ML are not retroactively converted into platform sales.
+
+Terminology:
+- Gross food sales: total completed customer food sales on the platform.
+- Commission accrued: the platform fee earned/owed on completed orders.
+- Actual receipts: commission payments recorded as actually received.
+- Outstanding balance: accrued commission less qualifying actual receipts.
+- Profit: revenue after costs; it is not equal to gross food sales or commission.
+
+The minimum food price is a customer-facing gross price, not a guaranteed
+restaurant take-home amount after commission. Food prices are whole taka, but
+commission/receipt calculations may contain two-decimal currency values.
+
+The implementation is manual receipt accounting, not automated bank verification,
+gateway settlement, subscriptions, tax accounting, or a complete refund system.
+
+B11. SECURITY
+
+- bcrypt password hashing and JWT verification.
+- Account status, role, and ownership checks on protected backend operations.
+- Parameterized SQL queries and important server-side input validation.
+- Separate public customer/business login and admin login.
+- Admin creation is private CLI-only with no public admin registration.
+- Admin login attempt limiting and generic authentication errors.
+- Environment configuration for secrets; never put real credentials in slides.
+- API/database controls, rather than frontend button visibility, enforce access.
+
+Do not claim a full security audit or guaranteed production security.
+
+B12. MOBILE CONTEXT AND PRESENTATION EXCLUSION
+
+An earlier project conversation produced an independent offline Android demo
+with bundled listings, a local cart, demo orders, pickup codes, and reset behavior.
+That prototype was not a live mobile client of the website.
+
+The mobile-demo folder is not present in the active checkout inspected for this
+brief. Its current APK availability and device behavior were not reverified.
+Do not claim a production Android/iOS application or completed live integration.
+Do not create a dedicated mobile/testing slide: the user explicitly removed it.
+Future live mobile integration remains a permitted roadmap topic.
+
+B13. RUNNING AND VERIFYING THE WEB PROJECT
+
+Typical development commands, with Node.js, PostgreSQL, Python, and appropriate
+local environment configuration already available:
+
+  npm install
+  python -m pip install -r ml/requirements.txt
+  npm run db:migrate
+  npm start
+
+Open http://localhost:5000/ for the application.
+The frontend is served by Express and needs no separate framework build.
+Python is required to train models, not to infer using an already exported model.
+
+Relevant test command:
+  npm test
+
+The test suite includes API, frontend module/DOM-double, pricing, training,
+recommendation, billing, and static-serving checks. No fresh test run occurred
+while preparing this text file. Do not copy an earlier passing count into the
+presentation as a newly verified result. DOM tests do not establish visual layout.
+
+B14. WHAT IS PLANNED OR STILL REQUIRES VALIDATION
+
+- Real restaurant partnerships and customer adoption need evidence from a pilot.
+- Revenue forecasts, costs, market size, and profitability are not established.
+- Measured food-waste reduction and improved restaurant earnings need evidence.
+- Real-world model usefulness and price response need actual data/evaluation.
+- Live mobile/backend integration and online payment collection are future work.
+- Delivery logistics, automated food-quality inspection, and a dedicated surplus
+  model are not current claims.
+- Full admin moderation/user management should not be assumed from the roadmap.
+
+
+======================================================================
+PART C. PRESENTATION DELIVERY AND QUESTIONS
+======================================================================
+
+Delivery guidance:
+- Use exactly 19 main slides unless the user later changes the count.
+- Timing is provisional because no teacher-imposed time limit was supplied.
+- Keep architecture and screenshots readable at presentation distance.
+- Use speaker notes for detail rather than reducing font size.
+- A short website demonstration may accompany Slides 5-7 without adding a slide.
+- Prepare logged-in demo accounts and a currently active offer before presenting.
+- Keep screenshots or a short recording available if the local server fails.
+- Do not wait three minutes during the presentation to prove a price review.
+  Show actual recorded pricing behavior if available, or label a policy example
+  as illustrative. Do not manipulate screenshots to invent results.
+- Never display credentials, real private customer information, or bank details.
+
+Questions the team should prepare to answer:
+
+Q: Why must restaurants enter stock if ML exists?
+A: Actual stock is operational truth. The model assists pricing from historical
+   collection patterns; it does not count food in the restaurant.
+
+Q: Are prices random or guaranteed to fall every three minutes?
+A: No. Prices follow the defined time/stock/reservation policy with bounded model
+   assistance. Relevant requests can trigger a due review, which may keep price
+   unchanged. Normal automatic reviews do not increase a daily price.
+
+Q: What happens without historical data or a usable model?
+A: The defined time-based policy remains available. The item does not have to
+   remain at minimum price simply because no model is usable.
+
+Q: What exactly does the ML model predict?
+A: The whole-offer fraction of available portions collected. It is not a direct
+   estimate of uncensored demand or a three-minute sales forecast.
+
+Q: Are personalized recommendations ML-based?
+A: No. Current recommendations use deterministic ranking rules and eligibility
+   checks. They are separate from ML-assisted pricing.
+
+Q: How does PlateUp earn money?
+A: A completed pickup creates a 10% commission obligation for the restaurant.
+   Receipts are recorded separately; automated online collection is future work.
+
+Q: Does an admin dashboard number prove money was received?
+A: No. Gross sales, commission owed, actual receipts, demo receipts, and profit
+   have different meanings. Only genuine recorded receipts represent collection.
+
+Q: Why would a restaurant accept a commission?
+A: The proposed value is recovered revenue and access to buyers for surplus food.
+   The fee must still be worthwhile after food and operating costs. Restaurant
+   willingness to participate must be tested through interviews and a pilot.
+
+Q: Does a minimum price guarantee restaurant proceeds after commission?
+A: No. The configured minimum is the customer-facing food price. A 10% platform
+   fee reduces restaurant proceeds below that gross amount before other costs.
+
+Q: Why start with pickup and one small area?
+A: This is the proposed launch approach to simplify operations, recruit enough
+   local supply, and make collection convenient. Its effectiveness needs testing.
+
+Q: Have you proved reduced waste or increased restaurant profits?
+A: The prototype demonstrates the workflow. Those outcomes require measured
+   real-world evidence, including what would have happened without the platform.
+
+======================================================================
+PART E. SOURCE MAP AND LIMITATIONS FOR ANOTHER AI
+======================================================================
+
+The following repository files informed this brief. They are reference names,
+not dependencies required to understand the text above:
+- AGENTS.md: project intent, architecture conventions, and source-of-truth rule.
+- package.json: actual Node dependencies and run/test scripts.
+- server/index.js: frontend serving, authentication, listing queries, stock,
+  orders, reviews, and API integration.
+- server/migrate.sql and server/migrations/: incremental schema and relationships.
+- ml/train.py and ml/requirements.txt: actual training algorithm and dependencies.
+- docs/ml-pricing.md: item history, model readiness, pricing policy, and limits.
+- docs/recommendations.md: deterministic recommendation behavior and limits.
+- docs/platform-billing.md: commission, billing, receipts, and admin access.
+- frontend/js/: modular frontend implementation.
+
+The Business Model Canvas is the standard nine-block framework. The official
+Strategyzer reference is https://www.strategyzer.com/library/the-business-model-canvas
+The PlateUp-specific commercial entries are proposed choices unless explicitly
+identified as implemented software behavior. No market report or external impact
+statistics were used to make numerical claims in this brief.
+
+Important exclusions:
+- No real account credentials or private financial references are included.
+- No claim of deployment, production readiness, verified user adoption, actual
+  profit, physical-device testing, or new test execution is made.
+- No dedicated Mobile Prototype and Verification slide is included.
+- Do not turn future features or earlier planning documents into current facts.
+
+Suggested prompt to use after uploading this file:
+
+"Read this file completely. Help me create an integrated university presentation
+for PlateUp covering its technical implementation and all nine Business Model
+Canvas pillars. Follow the 19-slide sequence in Part C. Keep the slide bullets
+concise and use the speaker notes for detail. Do not add the removed Mobile
+Prototype and Verification slide. Preserve the distinctions between implemented
+features, synthetic demonstrations, illustrative forecasts, and proposed future
+work. Ask for missing team details rather than inventing them."
+
+END OF FILE
